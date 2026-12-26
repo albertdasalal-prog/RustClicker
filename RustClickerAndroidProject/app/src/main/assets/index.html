@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rust Clicker</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#171614,#29231e 55%,#171b18);color:#eee8df;font:16px system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:20px}.panel{background:linear-gradient(145deg,#302b26,#211f1c);border:1px solid #875536;border-top:3px solid #bd7138;border-radius:8px;padding:16px;margin:12px 0;box-shadow:0 8px 22px #0007}
+h1{color:#d98543;margin-bottom:4px;text-transform:uppercase;letter-spacing:2px;text-shadow:0 2px 8px #000}.muted{color:#b9c3b4;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stat{background:#292621;border:1px solid #66503d;padding:10px;border-radius:6px;text-align:center}.stat b{display:block;font-size:22px}
+button{border:1px solid #e29a5b;border-radius:5px;padding:12px 14px;background:linear-gradient(#b96d35,#874322);color:#fff4e8;font-weight:800;font-size:15px;cursor:pointer;text-transform:uppercase;letter-spacing:.4px;box-shadow:0 3px 0 #492819}
+button:disabled{opacity:.4;cursor:not-allowed}.wide{width:100%;margin-top:8px}.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.choice{background:#292621;border:2px solid #594735}.choice.selected{border-color:#e59a56;background:#493326}
+.progress{height:12px;background:#111;border:1px solid #66503d;border-radius:3px;overflow:hidden}.bar{height:100%;background:linear-gradient(90deg,#9b3828,#e18a43);width:100%}
+@media(max-width:440px){.stats{grid-template-columns:repeat(2,1fr)}.choices{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main>
+<h1>☢️ RUST CLICKER</h1><div class="muted">Собирай ресурсы, улучшай инструменты и проходи игровые рейды.</div>
+<section class="panel">
+ <div class="stats">
+  <div class="stat">🪵 Дерево<b id="wood">0</b></div><div class="stat">🪨 Камень<b id="stone">0</b></div>
+  <div class="stat">🔩 Металл<b id="metal">0</b></div><div class="stat">⚙️ Скрэп<b id="scrap">0</b></div>
+ </div>
+ <button class="wide" onclick="gather()">⛏️ ДОБЫВАТЬ РЕСУРСЫ</button>
+ <p class="muted">Сила инструментов: <b id="power">1</b></p>
+ <button id="upgrade" onclick="upgrade()">Улучшить инструменты — 15 камня</button>
+</section>
+<section class="panel">
+ <h2>🏚️ Игровой рейд</h2>
+ <p>Прочность базы NPC: <b id="enemy">100</b></p><div class="progress"><div class="bar" id="bar"></div></div>
+ <p class="muted">Выбери игровой способ рейда:</p>
+ <div class="choices" id="choices">
+  <button class="choice selected" data-name="C4" onclick="select('C4')">💣 C4<br><small>40 скрэпа · 100 урона</small></button>
+  <button class="choice" data-name="Сатчель" onclick="select('Сатчель')">🧨 Сатчель<br><small>15 скрэпа · 30 урона</small></button>
+  <button class="choice" data-name="Ракета" onclick="select('Ракета')">🚀 Ракета<br><small>30 скрэпа · 70 урона</small></button>
+ </div>
+ <button class="wide" id="raid" onclick="raid()">Начать игровой рейд</button>
+ <p id="message" class="muted" aria-live="polite">Выбери способ рейда. Это условная игровая механика.</p>
+ <p>🏆 Победы: <b id="wins">0</b></p>
+</section>
+<button class="wide" style="background:#59635a" onclick="resetGame()">Начать заново</button>
+</main>
+<script>
+let wood=0,stone=0,metal=0,scrap=100,power=1,enemy=100,wins=0,selected='C4';
+const gear={'C4':{cost:40,damage:100},'Сатчель':{cost:15,damage:30},'Ракета':{cost:30,damage:70}};
+function render(){
+ for(const id of ['wood','stone','metal','scrap','power','enemy','wins'])document.getElementById(id).textContent=({wood,stone,metal,scrap,power,enemy,wins})[id];
+ document.getElementById('bar').style.width=enemy+'%';
+ document.getElementById('upgrade').textContent=`Улучшить инструменты — ${power*15} камня`;
+ document.getElementById('upgrade').disabled=stone<power*15;
+ document.getElementById('raid').disabled=scrap<gear[selected].cost||enemy<=0;
+ document.querySelectorAll('.choice').forEach(b=>b.classList.toggle('selected',b.dataset.name===selected));
+}
+function gather(){wood+=2*power;stone+=power;metal++;render();msg('Ресурсы собраны!')}
+function upgrade(){if(stone>=power*15){stone-=power*15;power++;msg('Инструменты улучшены!')}render()}
+function select(name){selected=name;render();msg('Выбран вариант: '+name)}
+function raid(){let g=gear[selected];if(scrap<g.cost||enemy<=0)return;scrap-=g.cost;enemy=Math.max(0,enemy-g.damage);
+ if(enemy===0){wins++;scrap+=60;wood+=30;stone+=20;metal+=5;msg('Победа! Получена игровая добыча: +60 скрэпа, +30 дерева, +20 камня, +5 металла.')}
+ else msg(selected+' нанес условный игровой урон. База ещё держится.');
+ render()}
+function msg(t){document.getElementById('message').textContent=t}
+function resetGame(){wood=stone=metal=0;scrap=100;power=1;enemy=100;wins=0;selected='C4';render();msg('Новая игра началась!')}
+render();
+</script></body></html>
